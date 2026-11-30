@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>PreferenceSpecifiers</key>
+    <array>
+        <dict>
+            <key>Type</key>
+            <string>PSGroupSpecifier</string>
+            <key>Title</key>
+            <string>Native usage and performance</string>
+            <key>FooterText</key>
+            <string>These switches control Firebase Analytics, Firebase Performance collection and instrumentation, and Snowplow events in the main app. Web telemetry, TradingView’s OpenTelemetry metrics, and telemetry in app extensions are outside this pane.</string>
+        </dict>
+        <dict>
+            <key>Type</key>
+            <string>PSToggleSwitchSpecifier</string>
+            <key>Title</key>
+            <string>Firebase Analytics</string>
+            <key>Key</key>
+            <string>TVPFirebaseAnalyticsEnabled</string>
+            <key>DefaultValue</key>
+            <false/>
+        </dict>
+        <dict>
+            <key>Type</key>
+            <string>PSToggleSwitchSpecifier</string>
+            <key>Title</key>
+            <string>Snowplow (native app events)</string>
+            <key>Key</key>
+            <string>TVPSnowplowEnabled</string>
+            <key>DefaultValue</key>
+            <false/>
+        </dict>
+        <dict>
+            <key>Type</key>
+            <string>PSToggleSwitchSpecifier</string>
+            <key>Title</key>
+            <string>Firebase Performance</string>
+            <key>Key</key>
+            <string>TVPFirebasePerformanceEnabled</string>
+            <key>DefaultValue</key>
+            <false/>
+        </dict>
+        <dict>
+            <key>Type</key>
+            <string>PSGroupSpecifier</string>
+            <key>Title</key>
+            <string>Crash reports</string>
+            <key>FooterText</key>
+            <string>Crashlytics uploads are independent of analytics. With automatic uploads off, pending reports stay on this device and can upload when you turn this switch back on. Firebase Sessions can send new session-start events only if automatic uploads or Firebase Performance is on.</string>
+        </dict>
+        <dict>
+            <key>Type</key>
+            <string>PSToggleSwitchSpecifier</string>
+            <key>Title</key>
+            <string>Automatic Crashlytics uploads</string>
+            <key>Key</key>
+            <string>TVPCrashlyticsEnabled</string>
+            <key>DefaultValue</key>
+            <true/>
+        </dict>
+    </array>
+</dict>
+</plist>

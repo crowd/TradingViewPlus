@@ -1,0 +1,72 @@
+name: Build & Release
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      release:
+        description: Create a GitHub release
+        type: boolean
+        default: false
+      bump:
+        description: Semantic-version bump (ignored for the first release)
+        type: choice
+        options: [patch, minor, major]
+        default: patch
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build iOS dylibs
+    runs-on: macos-15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Build and validate dylibs
+        run: ./scripts/build-dylib.sh
+
+      - name: Upload dylib artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: TradingViewPlus-dylib
+          path: dist/TradingViewPlus-dylib.zip
+          if-no-files-found: error
+          retention-days: 14
+
+  release:
+    name: Publish GitHub release
+    if: github.event_name == 'workflow_dispatch' && inputs.release
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Download dylib artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: TradingViewPlus-dylib
+
+      - name: Compute next semantic version
+        id: version
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BUMP: ${{ inputs.bump }}
+        run: |
+          tags="$(gh api 'repos/:owner/:repo/releases?per_page=100' --jq '.[].tag_name')"
+          next="$(RELEASE_TAGS="$tags" python3 scripts/next-version.py "$BUMP")"
+          echo "next=$next" >> "$GITHUB_OUTPUT"
+
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NEXT_VERSION: ${{ steps.version.outputs.next }}
+          TARGET: ${{ github.sha }}
+        run: gh release create "v${NEXT_VERSION}" TradingViewPlus-dylib.zip --target "$TARGET" --title "TradingViewPlus v${NEXT_VERSION}" --generate-notes

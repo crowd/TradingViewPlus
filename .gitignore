@@ -1,0 +1,8 @@
+.DS_Store
+.agents/
+build/
+dist/
+vendor/ElleKit/
+tools/insert_dylib
+tools/src/insert_dylib/
+tools/src/Feather/
