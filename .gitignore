@@ -2,6 +2,9 @@
 .agents/
 build/
 dist/
+packages/
+.theos/
+obj/
 vendor/ElleKit/
 tools/insert_dylib
 tools/src/insert_dylib/

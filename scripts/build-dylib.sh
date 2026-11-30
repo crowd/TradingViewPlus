@@ -7,7 +7,7 @@ DIST="$ROOT/dist"
 OUTPUT="$DIST/TradingViewPlus-dylib"
 ELLEKIT_COMMIT="1017a0d09606ea49ba8bc4d6cccc530d372e640e"
 
-for command in git xcodebuild xcrun clang install_name_tool plutil python3 zip otool nm codesign; do
+for command in git xcodebuild xcrun clang install_name_tool plutil python3 otool nm codesign; do
     command -v "$command" >/dev/null || { echo "Missing required command: $command" >&2; exit 1; }
 done
 
@@ -15,12 +15,13 @@ if [[ ! -d "$ROOT/vendor/ElleKit/.git" ]]; then
     mkdir -p "$ROOT/vendor"
     git clone --no-checkout --filter=blob:none https://github.com/tealbathingsuit/ellekit.git "$ROOT/vendor/ElleKit"
 fi
-if [[ "$(git -C "$ROOT/vendor/ElleKit" rev-parse HEAD)" != "$ELLEKIT_COMMIT" ]]; then
+if ! git -C "$ROOT/vendor/ElleKit" cat-file -e "$ELLEKIT_COMMIT^{commit}" 2>/dev/null; then
     git -C "$ROOT/vendor/ElleKit" fetch origin "$ELLEKIT_COMMIT"
-    git -C "$ROOT/vendor/ElleKit" checkout --detach "$ELLEKIT_COMMIT"
 fi
+git -C "$ROOT/vendor/ElleKit" checkout --detach "$ELLEKIT_COMMIT"
 
-rm -rf "$BUILD" "$OUTPUT" "$DIST/TradingViewPlus-dylib.zip"
+rm -rf "$BUILD" "$OUTPUT"
+rm -f "$DIST/TradingViewPlus-dylib.zip"
 mkdir -p "$BUILD" "$OUTPUT"
 
 xcodebuild -quiet \
@@ -78,9 +79,5 @@ otool -L "$OUTPUT/TradingViewPlus.dylib" | grep -F '@rpath/libellekit.dylib' >/d
 nm -gU "$OUTPUT/libellekit.dylib" | grep -F '_MSHookMessageEx' >/dev/null
 plutil -lint "$ROOT/Sources/TradingViewPlusPrivacy.plist"
 
-(
-    cd "$DIST"
-    zip -qry TradingViewPlus-dylib.zip TradingViewPlus-dylib
-)
-shasum -a 256 "$OUTPUT/TradingViewPlus.dylib" "$OUTPUT/libellekit.dylib" "$DIST/TradingViewPlus-dylib.zip"
-echo "Built $DIST/TradingViewPlus-dylib.zip"
+shasum -a 256 "$OUTPUT/TradingViewPlus.dylib" "$OUTPUT/libellekit.dylib"
+echo "Built $OUTPUT/TradingViewPlus.dylib and $OUTPUT/libellekit.dylib"

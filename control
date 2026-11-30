@@ -1,0 +1,10 @@
+Package: com.crowd.tradingviewplus
+Name: TradingViewPlus
+Version: 1.0.0
+Architecture: iphoneos-arm64
+Section: Tweaks
+Depends: ellekit, firmware (>= 17.0)
+Maintainer: crowd
+Author: crowd
+Homepage: https://github.com/crowd/TradingViewPlus
+Description: Unofficial tweak for TradingView 2.144.1 (7). Removes the identified chart ad paths and promotions and gates the native analytics SDKs.

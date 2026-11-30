@@ -26,10 +26,10 @@ if [[ ! -d "$ROOT/vendor/ElleKit/.git" ]]; then
     mkdir -p "$ROOT/vendor"
     git clone --no-checkout --filter=blob:none https://github.com/tealbathingsuit/ellekit.git "$ROOT/vendor/ElleKit"
 fi
-if [[ "$(git -C "$ROOT/vendor/ElleKit" rev-parse HEAD)" != "$ELLEKIT_COMMIT" ]]; then
+if ! git -C "$ROOT/vendor/ElleKit" cat-file -e "$ELLEKIT_COMMIT^{commit}" 2>/dev/null; then
     git -C "$ROOT/vendor/ElleKit" fetch origin "$ELLEKIT_COMMIT"
-    git -C "$ROOT/vendor/ElleKit" checkout --detach "$ELLEKIT_COMMIT"
 fi
+git -C "$ROOT/vendor/ElleKit" checkout --detach "$ELLEKIT_COMMIT"
 
 if [[ ! -d "$ROOT/tools/src/insert_dylib/.git" ]]; then
     mkdir -p "$ROOT/tools/src"

@@ -21,20 +21,39 @@ permissions:
 
 jobs:
   build:
-    name: Build iOS dylibs
+    name: Build iOS variants
     runs-on: macos-15
+    outputs:
+      next: ${{ steps.version.outputs.next }}
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
 
+      - name: Compute next semantic version
+        id: version
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BUMP: ${{ inputs.bump }}
+        run: |
+          tags="$(gh api 'repos/:owner/:repo/releases?per_page=100' --jq '.[].tag_name')"
+          next="$(RELEASE_TAGS="$tags" python3 scripts/next-version.py "$BUMP")"
+          echo "next=$next" >> "$GITHUB_OUTPUT"
+
       - name: Build and validate dylibs
         run: ./scripts/build-dylib.sh
+
+      - name: Build and validate rootless package
+        run: ./scripts/build-rootless.sh "${{ steps.version.outputs.next }}"
 
       - name: Upload dylib artifact
         uses: actions/upload-artifact@v4
         with:
           name: TradingViewPlus-dylib
-          path: dist/TradingViewPlus-dylib.zip
+          path: |
+            dist/TradingViewPlus-dylib/TradingViewPlus.dylib
+            dist/TradingViewPlus-dylib/libellekit.dylib
+            dist/TradingViewPlus-dylib/ElleKit-LICENSE.txt
+            dist/TradingViewPlus-arm64.deb
           if-no-files-found: error
           retention-days: 14
 
@@ -54,19 +73,9 @@ jobs:
         with:
           name: TradingViewPlus-dylib
 
-      - name: Compute next semantic version
-        id: version
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          BUMP: ${{ inputs.bump }}
-        run: |
-          tags="$(gh api 'repos/:owner/:repo/releases?per_page=100' --jq '.[].tag_name')"
-          next="$(RELEASE_TAGS="$tags" python3 scripts/next-version.py "$BUMP")"
-          echo "next=$next" >> "$GITHUB_OUTPUT"
-
       - name: Create GitHub release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          NEXT_VERSION: ${{ steps.version.outputs.next }}
+          NEXT_VERSION: ${{ needs.build.outputs.next }}
           TARGET: ${{ github.sha }}
-        run: gh release create "v${NEXT_VERSION}" TradingViewPlus-dylib.zip --target "$TARGET" --title "TradingViewPlus v${NEXT_VERSION}" --generate-notes
+        run: gh release create "v${NEXT_VERSION}" TradingViewPlus-dylib/TradingViewPlus.dylib TradingViewPlus-dylib/libellekit.dylib TradingViewPlus-dylib/ElleKit-LICENSE.txt dist/TradingViewPlus-arm64.deb --target "$TARGET" --title "TradingViewPlus v${NEXT_VERSION}" --generate-notes
