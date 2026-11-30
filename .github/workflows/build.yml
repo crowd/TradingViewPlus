@@ -33,7 +33,7 @@ jobs:
         id: version
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          BUMP: ${{ inputs.bump }}
+          BUMP: ${{ inputs.bump || 'patch' }}
         run: |
           tags="$(gh api 'repos/:owner/:repo/releases?per_page=100' --jq '.[].tag_name')"
           next="$(RELEASE_TAGS="$tags" python3 scripts/next-version.py "$BUMP")"
@@ -41,6 +41,9 @@ jobs:
 
       - name: Build and validate dylibs
         run: ./scripts/build-dylib.sh
+
+      - name: Install ldid
+        run: command -v ldid || brew install ldid
 
       - name: Build and validate rootless package
         run: ./scripts/build-rootless.sh "${{ steps.version.outputs.next }}"
