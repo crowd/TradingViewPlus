@@ -35,7 +35,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           BUMP: ${{ inputs.bump || 'patch' }}
         run: |
-          tags="$(gh api 'repos/:owner/:repo/releases?per_page=100' --jq '.[].tag_name')"
+          tags="$(gh api --paginate 'repos/:owner/:repo/releases?per_page=100' --jq '.[].tag_name')"
           next="$(RELEASE_TAGS="$tags" python3 scripts/next-version.py "$BUMP")"
           echo "next=$next" >> "$GITHUB_OUTPUT"
 
@@ -81,4 +81,4 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           NEXT_VERSION: ${{ needs.build.outputs.next }}
           TARGET: ${{ github.sha }}
-        run: gh release create "v${NEXT_VERSION}" TradingViewPlus-dylib/TradingViewPlus.dylib TradingViewPlus-dylib/libellekit.dylib TradingViewPlus-dylib/ElleKit-LICENSE.txt dist/TradingViewPlus-arm64.deb --target "$TARGET" --title "TradingViewPlus v${NEXT_VERSION}" --generate-notes
+        run: gh release create "v${NEXT_VERSION}" TradingViewPlus-dylib/TradingViewPlus.dylib TradingViewPlus-dylib/libellekit.dylib TradingViewPlus-dylib/ElleKit-LICENSE.txt TradingViewPlus-arm64.deb --target "$TARGET" --title "TradingViewPlus v${NEXT_VERSION}" --generate-notes
